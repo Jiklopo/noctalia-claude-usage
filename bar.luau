@@ -2,6 +2,7 @@
 local credsPath = noctalia.expandPath("~/.claude/.credentials.json")
 local busy = false
 local last = nil
+local lastAt = nil
 
 local function daysFromCivil(y, m, d)
   if m <= 2 then
@@ -64,11 +65,12 @@ local function render(data, note)
   local s, w = pct(data.five_hour), pct(data.seven_day)
   barWidget.setGlyph("sparkles")
   barWidget.setText(fmtPct(s) .. " · " .. fmtPct(w))
-  barWidget.setColor("on_surface")
+  barWidget.setColor(if note then "error" else "on_surface")
   barWidget.setGlyphColor("#D97757", "script")
   local rows = {
     { key = "Session (5h)", value = fmtPct(s) .. resetText(data.five_hour) },
     { key = "Weekly", value = fmtPct(w) .. resetText(data.seven_day) },
+    { key = "Last fetched", value = noctalia.formatTime("%Y-%m-%d %H:%M", lastAt) },
   }
   if note then
     table.insert(rows, { key = "Error", value = note })
@@ -103,7 +105,7 @@ local function refresh()
   end
   local token = readToken()
   if not token then
-    showError("Claude: no credentials (~/.claude/.credentials.json)")
+    fail("no credentials (~/.claude/.credentials.json)")
     return
   end
   busy = true
@@ -114,7 +116,7 @@ local function refresh()
   }, function(r)
     busy = false
     if r.status == 401 then
-      showError("Claude: token expired — run claude to refresh")
+      fail("token expired — run claude to refresh")
       return
     end
     if not r.ok or (r.status and (r.status < 200 or r.status >= 300)) then
@@ -127,6 +129,7 @@ local function refresh()
       return
     end
     last = data
+    lastAt = noctalia.nowMs() // 1000
     render(data, nil)
   end)
   if started == false then
