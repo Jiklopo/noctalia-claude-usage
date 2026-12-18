@@ -1,0 +1,13 @@
+id = "local/claude-usage"
+name = "Claude Usage"
+version = "1.0.0"
+plugin_api = 43
+author = "local"
+license = "MIT"
+dependencies = []
+icon = "sparkles"
+description = "Shows Claude 5-hour and weekly usage limits; click to refresh."
+
+[[widget]]
+id = "bar"
+entry = "bar.luau"
