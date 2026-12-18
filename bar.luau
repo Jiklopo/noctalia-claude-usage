@@ -55,19 +55,17 @@ end
 local function showError(msg)
   barWidget.setGlyph("sparkles")
   barWidget.setText("!")
-  barWidget.setColor("error")
-  barWidget.setGlyphColor("error")
+  barWidget.setColor("on_surface")
+  barWidget.setGlyphColor("#D97757", "script")
   barWidget.setTooltip({ { value = msg } })
 end
 
 local function render(data, note)
   local s, w = pct(data.five_hour), pct(data.seven_day)
-  local mx = math.max(s or 0, w or 0)
-  local color = if mx >= 90 then "error" elseif mx >= 75 then "tertiary" else "on_surface"
   barWidget.setGlyph("sparkles")
   barWidget.setText(fmtPct(s) .. " · " .. fmtPct(w))
-  barWidget.setColor(color)
-  barWidget.setGlyphColor(color)
+  barWidget.setColor("on_surface")
+  barWidget.setGlyphColor("#D97757", "script")
   local rows = {
     { key = "Session (5h)", value = fmtPct(s) .. resetText(data.five_hour) },
     { key = "Weekly", value = fmtPct(w) .. resetText(data.seven_day) },
